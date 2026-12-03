@@ -234,7 +234,7 @@
   <div class="split">
     <div class="box staff">
       <div class="box-label">
-        <span>직원 말</span>
+        <span>🏥 바른손치과</span>
         <button class="manual-btn" id="staffManualBtn">🎤 한국어 말하기</button>
       </div>
       <div>
@@ -246,7 +246,7 @@
 
     <div class="box patient">
       <div class="box-label">
-        <span>환자 말</span>
+        <span id="patientLabel">💬 환자분</span>
         <button class="manual-btn" id="patientManualBtn">🎤 환자 말하기</button>
       </div>
       <div>
@@ -275,6 +275,7 @@
 const LANGS = {
   en: {
     title: "English", nameKo: "영어", nameEn: "English",
+    patientLabel: "💬 환자분 · Patient",
     greeting: "Hello! Welcome to Barunson Dental Clinic. How can I help you?",
     greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?",
     btnIdle: "🎤 Tap to Speak", btnRec: "⏹️ Tap when Done",
@@ -282,6 +283,7 @@ const LANGS = {
   },
   zh: {
     title: "中文", nameKo: "중국어", nameEn: "Simplified Chinese",
+    patientLabel: "💬 환자분 · 患者",
     greeting: "您好！欢迎来到巴伦手牙科。请问哪里不舒服？",
     greetingKo: "안녕하세요! 바른손치과입니다. 어디가 불편하신지 말씀해 주세요.",
     btnIdle: "🎤 点击说话", btnRec: "⏹️ 说完请再按",
@@ -289,6 +291,7 @@ const LANGS = {
   },
   ja: {
     title: "日本語", nameKo: "일본어", nameEn: "Japanese",
+    patientLabel: "💬 환자분 · 患者様",
     greeting: "こんにちは！バルンソン歯科へようこそ。どうされましたか？",
     greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?",
     btnIdle: "🎤 押して話す", btnRec: "⏹️ 話し終えたら押す",
@@ -296,6 +299,7 @@ const LANGS = {
   },
   vi: {
     title: "Tiếng Việt", nameKo: "베트남어", nameEn: "Vietnamese",
+    patientLabel: "💬 환자분 · Bệnh nhân",
     greeting: "Xin chào! Chào mừng đến với Nha khoa Barunson.",
     greetingKo: "안녕하세요! 바른손치과입니다.",
     btnIdle: "🎤 Nhấn để nói", btnRec: "⏹️ Nhấn lại khi xong",
@@ -303,6 +307,7 @@ const LANGS = {
   },
   th: {
     title: "ภาษาไทย", nameKo: "태국어", nameEn: "Thai",
+    patientLabel: "💬 환자분 · ผู้ป่วย",
     greeting: "สวัสดีครับ/ค่ะ ยินดีต้อนรับสู่คลินิกทันตกรรมบารึนซน",
     greetingKo: "안녕하세요! 바른손치과입니다.",
     btnIdle: "🎤 กดเพื่อพูด", btnRec: "⏹️ กดอีกครั้งเมื่อพูดจบ",
@@ -519,6 +524,7 @@ document.querySelectorAll(".lang-card").forEach(btn => {
     $("curLangTitle").textContent = d.title;
     $("staffBig").textContent = d.greeting;
     $("staffSmall").textContent = d.greetingKo;
+    $("patientLabel").textContent = d.patientLabel;
     $("patientBig").textContent = "환자분이 말씀하시면 한국어로 크게 뜹니다.";
     $("patientSmall").textContent = d.patientGuide;
     $("patientManualBtn").textContent = d.btnIdle;
