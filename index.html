@@ -273,11 +273,41 @@
 
 <script>
 const LANGS = {
-  en: { title: "English", nameKo: "영어", nameEn: "English", greeting: "Hello! Welcome to Barunson Dental Clinic. How can I help you?", greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?" },
-  zh: { title: "中文", nameKo: "중국어", nameEn: "Simplified Chinese", greeting: "您好！欢迎来到巴伦手牙科。请问哪里不舒服？", greetingKo: "안녕하세요! 바른손치과입니다. 어디가 불편하신지 말씀해 주세요." },
-  ja: { title: "日本語", nameKo: "일본어", nameEn: "Japanese", greeting: "こんにちは！バルンソン歯科へようこそ。どうされましたか？", greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?" },
-  vi: { title: "Tiếng Việt", nameKo: "베트남어", nameEn: "Vietnamese", greeting: "Xin chào! Chào mừng đến với Nha khoa Barunson.", greetingKo: "안녕하세요! 바른손치과입니다." },
-  th: { title: "ภาษาไทย", nameKo: "태국어", nameEn: "Thai", greeting: "สวัสดีครับ/ค่ะ ยินดีต้อนรับสู่คลินิกทันตกรรมบารึนซน", greetingKo: "안녕하세요! 바른손치과입니다." }
+  en: {
+    title: "English", nameKo: "영어", nameEn: "English",
+    greeting: "Hello! Welcome to Barunson Dental Clinic. How can I help you?",
+    greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?",
+    btnIdle: "🎤 Tap to Speak", btnRec: "⏹️ Tap when Done",
+    patientGuide: "Tap the button above to speak, then tap again when finished."
+  },
+  zh: {
+    title: "中文", nameKo: "중국어", nameEn: "Simplified Chinese",
+    greeting: "您好！欢迎来到巴伦手牙科。请问哪里不舒服？",
+    greetingKo: "안녕하세요! 바른손치과입니다. 어디가 불편하신지 말씀해 주세요.",
+    btnIdle: "🎤 点击说话", btnRec: "⏹️ 说完请再按",
+    patientGuide: "请点击上方按钮开始说话，说完请再次点击结束。"
+  },
+  ja: {
+    title: "日本語", nameKo: "일본어", nameEn: "Japanese",
+    greeting: "こんにちは！バルンソン歯科へようこそ。どうされましたか？",
+    greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?",
+    btnIdle: "🎤 押して話す", btnRec: "⏹️ 話し終えたら押す",
+    patientGuide: "上のボタンを押して話し、話し終えたらもう一度押してください。"
+  },
+  vi: {
+    title: "Tiếng Việt", nameKo: "베트남어", nameEn: "Vietnamese",
+    greeting: "Xin chào! Chào mừng đến với Nha khoa Barunson.",
+    greetingKo: "안녕하세요! 바른손치과입니다.",
+    btnIdle: "🎤 Nhấn để nói", btnRec: "⏹️ Nhấn lại khi xong",
+    patientGuide: "Nhấn nút ở trên để nói, nói xong nhấn lại một lần nữa."
+  },
+  th: {
+    title: "ภาษาไทย", nameKo: "태국어", nameEn: "Thai",
+    greeting: "สวัสดีครับ/ค่ะ ยินดีต้อนรับสู่คลินิกทันตกรรมบารึนซน",
+    greetingKo: "안녕하세요! 바른손치과입니다.",
+    btnIdle: "🎤 กดเพื่อพูด", btnRec: "⏹️ กดอีกครั้งเมื่อพูดจบ",
+    patientGuide: "กดปุ่มด้านบนเพื่อพูด เมื่อพูดจบแล้วกดอีกครั้ง"
+  }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -490,7 +520,11 @@ document.querySelectorAll(".lang-card").forEach(btn => {
     $("staffBig").textContent = d.greeting;
     $("staffSmall").textContent = d.greetingKo;
     $("patientBig").textContent = "환자분이 말씀하시면 한국어로 크게 뜹니다.";
-    $("patientSmall").textContent = "인식된 고객 언어가 여기에 작게 표시됩니다.";
+    $("patientSmall").textContent = d.patientGuide;
+    $("patientManualBtn").textContent = d.btnIdle;
+    $("patientManualBtn").classList.remove("rec");
+    $("staffManualBtn").textContent = "🎤 한국어 말하기";
+    $("staffManualBtn").classList.remove("rec");
     $("homeView").classList.add("hidden");
     $("talkView").classList.remove("hidden");
   };
@@ -520,17 +554,18 @@ $("autoBtn").onclick = async () => {
 };
 
 async function toggleManual(side, btnEl) {
+  const d = LANGS[currentLang];
   if (isRecording && manualSide === side) {
     stopRec();
     btnEl.classList.remove("rec");
-    btnEl.textContent = side === "staff" ? "🎤 한국어 말하기" : "🎤 환자 말하기";
+    btnEl.textContent = side === "staff" ? "🎤 한국어 말하기" : d.btnIdle;
     return;
   }
   try {
     await ensureMic();
     if (autoMode) stopAllMic();
     btnEl.classList.add("rec");
-    btnEl.textContent = "⏹️ 말하기 끝";
+    btnEl.textContent = side === "staff" ? "⏹️ 다 말했으면 다시 누르기" : d.btnRec;
     startRec(side);
   } catch (e) {
     updateStatus(e.message);
