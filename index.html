@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>바른손치과 통역기</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --card: #FFFFFF;
+    --green: #1B4332;
+    --green-soft: #E9F0EC;
+    --text: #1A1F1C;
+    --muted: #6E7671;
+    --border: #E2DDD3;
+    --danger: #D9534F;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Page 1: Home */
+  .home {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px calc(28px + env(safe-area-inset-bottom));
+    gap: 28px;
+    position: relative;
+  }
+  .home.hidden { display: none; }
+  .key-top {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top));
+    right: 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .key-top.ok { color: var(--green); border-color: #B7D1C2; background: var(--green-soft); }
+
+  .clinic-title { text-align: center; }
+  .clinic-title .sub {
+    font-size: 13px; font-weight: 600; color: var(--green);
+    letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+  .clinic-title h1 {
+    margin: 0; font-size: clamp(30px, 6vw, 42px);
+    font-weight: 800; color: var(--green); letter-spacing: -0.02em;
+  }
+  .clinic-title .desc { margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+  .lang-grid {
+    width: 100%; max-width: 560px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  .lang-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    transition: transform .12s, border-color .15s, background .15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .lang-card:active {
+    transform: scale(0.97); border-color: var(--green); background: var(--green-soft);
+  }
+  .lang-card.center-last {
+    grid-column: 1 / -1; width: 56%; justify-self: center;
+  }
+  .lang-card .native { font-size: clamp(22px, 4vw, 26px); font-weight: 800; color: var(--text); }
+  .lang-card .ko-name { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+  /* Page 2: Dual Split Screen */
+  .talk {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .talk.hidden { display: none; }
+
+  .talk-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .back-btn {
+    border: 1px solid var(--border); background: #FAF8F4; color: var(--text);
+    border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .cur-lang { font-size: 15px; font-weight: 700; color: var(--green); }
+  .bar-right { display: flex; align-items: center; gap: 8px; }
+  .auto-btn {
+    border: none; border-radius: 99px; padding: 8px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    background: var(--green); color: #fff;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .auto-btn.listening {
+    background: var(--danger);
+    animation: pulse 1.3s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .split {
+    flex: 1; display: flex; flex-direction: column; min-height: 0;
+  }
+  .box {
+    flex: 1; padding: 20px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 0; overflow-y: auto;
+  }
+  .box.staff { background: #FFFFFF; border-bottom: 2px solid var(--green); }
+  .box.patient { background: #F3F6F4; }
+
+  .box-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 16px; font-weight: 800; color: var(--green);
+  }
+  .manual-btn {
+    border: 1px solid var(--border); background: #FAF8F4; color: var(--text);
+    border-radius: 99px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .manual-btn.rec {
+    background: var(--danger); color: #fff; border-color: var(--danger);
+  }
+  .big-trans {
+    font-size: clamp(24px, 4.5vw, 38px);
+    font-weight: 800; line-height: 1.35; color: var(--text);
+    margin: 12px 0 8px; word-break: keep-all;
+  }
+  .small-orig {
+    font-size: clamp(14px, 2.3vw, 18px);
+    color: var(--muted); line-height: 1.45; word-break: keep-all;
+  }
+  .status-line {
+    font-size: 12px; color: var(--muted); min-height: 18px;
+  }
+
+  /* Modal for API Key */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 99;
+  }
+  .modal-bg.hidden { display: none; }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 22px;
+    width: 100%; max-width: 420px; box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 18px; color: var(--green); }
+  .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .modal input {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font-size: 14px; margin-bottom: 14px; outline: none;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal-actions button {
+    border: none; border-radius: 10px; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-cancel { background: #EEECE6; color: var(--text); }
+  .btn-save { background: var(--green); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- 첫 페이지 -->
+<section class="home" id="homeView">
+  <button class="key-top" id="keyBtn">🔑 API 키 설정</button>
+
+  <div class="clinic-title">
+    <div class="sub">BARUNSON DENTAL CLINIC</div>
+    <h1>바른손치과</h1>
+    <div class="desc">사용하실 언어를 선택해 주세요</div>
+  </div>
+
+  <div class="lang-grid">
+    <button class="lang-card" data-lang="en">
+      <span class="native">English</span>
+      <span class="ko-name">영어</span>
+    </button>
+    <button class="lang-card" data-lang="zh">
+      <span class="native">中文</span>
+      <span class="ko-name">중국어</span>
+    </button>
+    <button class="lang-card" data-lang="ja">
+      <span class="native">日本語</span>
+      <span class="ko-name">일본어</span>
+    </button>
+    <button class="lang-card" data-lang="vi">
+      <span class="native">Tiếng Việt</span>
+      <span class="ko-name">베트남어</span>
+    </button>
+    <button class="lang-card center-last" data-lang="th">
+      <span class="native">ภาษาไทย</span>
+      <span class="ko-name">태국어</span>
+    </button>
+  </div>
+</section>
+
+<!-- 통역 화면 -->
+<section class="talk hidden" id="talkView">
+  <div class="talk-bar">
+    <button class="back-btn" id="backBtn">← 언어 선택</button>
+    <span class="cur-lang" id="curLangTitle">English</span>
+    <div class="bar-right">
+      <button class="auto-btn" id="autoBtn">🎙️ 통역 켜기</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="box staff">
+      <div class="box-label">
+        <span>직원 말</span>
+        <button class="manual-btn" id="staffManualBtn">🎤 한국어 말하기</button>
+      </div>
+      <div>
+        <div class="big-trans" id="staffBig">통역 켜기를 누르고 한국어로 말씀해 주세요.</div>
+        <div class="small-orig" id="staffSmall">인식된 한국어 문장이 여기에 작게 표시됩니다.</div>
+      </div>
+      <div class="status-line" id="staffStatus"></div>
+    </div>
+
+    <div class="box patient">
+      <div class="box-label">
+        <span>환자 말</span>
+        <button class="manual-btn" id="patientManualBtn">🎤 환자 말하기</button>
+      </div>
+      <div>
+        <div class="big-trans" id="patientBig">환자분이 말씀하시면 한국어로 크게 뜹니다.</div>
+        <div class="small-orig" id="patientSmall">인식된 고객 언어가 여기에 작게 표시됩니다.</div>
+      </div>
+      <div class="status-line" id="patientStatus"></div>
+    </div>
+  </div>
+</section>
+
+<!-- API 키 설정 모달 -->
+<div class="modal-bg hidden" id="keyModal">
+  <div class="modal">
+    <h2>🔑 OpenAI API 키 설정</h2>
+    <p>입력하신 키는 이 아이패드 브라우저 내부에만 안전하게 저장되며, 외부로 공유되지 않습니다.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-...">
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelKeyBtn">닫기</button>
+      <button class="btn-save" id="saveKeyBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANGS = {
+  en: { title: "English", nameKo: "영어", nameEn: "English", greeting: "Hello! Welcome to Barunson Dental Clinic. How can I help you?", greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?" },
+  zh: { title: "中文", nameKo: "중국어", nameEn: "Simplified Chinese", greeting: "您好！欢迎来到巴伦手牙科。请问哪里不舒服？", greetingKo: "안녕하세요! 바른손치과입니다. 어디가 불편하신지 말씀해 주세요." },
+  ja: { title: "日本語", nameKo: "일본어", nameEn: "Japanese", greeting: "こんにちは！バルンソン歯科へようこそ。どうされましたか？", greetingKo: "안녕하세요! 바른손치과입니다. 어떻게 오셨나요?" },
+  vi: { title: "Tiếng Việt", nameKo: "베트남어", nameEn: "Vietnamese", greeting: "Xin chào! Chào mừng đến với Nha khoa Barunson.", greetingKo: "안녕하세요! 바른손치과입니다." },
+  th: { title: "ภาษาไทย", nameKo: "태국어", nameEn: "Thai", greeting: "สวัสดีครับ/ค่ะ ยินดีต้อนรับสู่คลินิกทันตกรรมบารึนซน", greetingKo: "안녕하세요! 바른손치과입니다." }
+};
+
+const $ = (id) => document.getElementById(id);
+let currentLang = "en";
+let apiKey = localStorage.getItem("bs_openai_key") || "";
+
+function updateKeyBadge() {
+  if (apiKey) {
+    $("keyBtn").textContent = "🔑 API 키 연결됨";
+    $("keyBtn").classList.add("ok");
+  } else {
+    $("keyBtn").textContent = "🔑 API 키 설정";
+    $("keyBtn").classList.remove("ok");
+  }
+}
+updateKeyBadge();
+
+$("keyBtn").onclick = () => {
+  $("apiKeyInput").value = apiKey;
+  $("keyModal").classList.remove("hidden");
+};
+$("cancelKeyBtn").onclick = () => $("keyModal").classList.add("hidden");
+$("saveKeyBtn").onclick = () => {
+  apiKey = $("apiKeyInput").value.trim();
+  if (apiKey) localStorage.setItem("bs_openai_key", apiKey);
+  else localStorage.removeItem("bs_openai_key");
+  updateKeyBadge();
+  $("keyModal").classList.add("hidden");
+};
+
+// Audio / VAD / Recorder state
+let stream = null;
+let audioCtx = null;
+let analyser = null;
+let vadTimer = null;
+let autoMode = false;
+let isRecording = false;
+let recorder = null;
+let chunks = [];
+let recordStartAt = 0;
+let lastSpeechAt = 0;
+let manualSide = null; // null = auto, 'staff', 'patient'
+
+function getSupportedMime() {
+  const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+  for (const t of types) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+
+async function ensureMic() {
+  if (!apiKey) {
+    $("keyModal").classList.remove("hidden");
+    throw new Error("API 키를 먼저 입력해 주세요.");
+  }
+  if (!stream) {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  }
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    const src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+  }
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+}
+
+function startRec(side = null) {
+  if (isRecording || !stream) return;
+  manualSide = side;
+  chunks = [];
+  const mime = getSupportedMime();
+  recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => handleAudioBlob(new Blob(chunks, { type: recorder.mimeType || "audio/mp4" }), manualSide);
+  recorder.start();
+  isRecording = true;
+  recordStartAt = Date.now();
+  lastSpeechAt = Date.now();
+  updateStatus("듣는 중...");
+}
+
+function stopRec() {
+  if (!isRecording || !recorder) return;
+  isRecording = false;
+  if (recorder.state !== "inactive") recorder.stop();
+}
+
+function updateStatus(msg) {
+  $("staffStatus").textContent = msg;
+  $("patientStatus").textContent = msg;
+}
+
+function startVADLoop() {
+  const buf = new Uint8Array(analyser.fftSize);
+  const THRESHOLD = 0.028;
+  const SILENCE_MS = 1100;
+  const MIN_SPEECH_MS = 450;
+
+  vadTimer = setInterval(() => {
+    if (!autoMode || manualSide) return;
+    analyser.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / buf.length);
+    const now = Date.now();
+
+    if (rms > THRESHOLD) {
+      lastSpeechAt = now;
+      if (!isRecording) startRec(null);
+    } else if (isRecording) {
+      if (now - lastSpeechAt > SILENCE_MS) {
+        const dur = now - recordStartAt;
+        stopRec();
+        if (dur < MIN_SPEECH_MS) {
+          // 너무 짧은 잡음은 무시될 수 있게 handleAudioBlob에서 필터링
+        }
+      }
+    }
+  }, 100);
+}
+
+function stopAllMic() {
+  autoMode = false;
+  if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+  if (isRecording) stopRec();
+  $("autoBtn").classList.remove("listening");
+  $("autoBtn").textContent = "🎙️ 통역 켜기";
+  updateStatus("");
+}
+
+async function handleAudioBlob(blob, forcedSide) {
+  if (blob.size < 2500) {
+    updateStatus(autoMode ? "자동 대기 중..." : "");
+    return;
+  }
+  updateStatus("인식 및 번역 중...");
+  try {
+    const ext = (blob.type || "").includes("webm") ? "webm" : "mp4";
+    const fd = new FormData();
+    fd.append("file", blob, `speech.${ext}`);
+    fd.append("model", "whisper-1");
+    fd.append("response_format", "verbose_json");
+
+    const wRes = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}` },
+      body: fd
+    });
+    if (!wRes.ok) throw new Error("음성 인식 오류 (" + wRes.status + ")");
+    const wData = await wRes.json();
+    const text = (wData.text || "").trim();
+    const detLang = (wData.language || "").toLowerCase();
+
+    // 빈 값이나 Whisper 무음 환각 간단 필터
+    if (!text || text.length < 2) {
+      updateStatus(autoMode ? "자동 대기 중..." : "");
+      return;
+    }
+
+    const isStaff = forcedSide ? (forcedSide === "staff") : (detLang === "korean" || /[가-힣]/.test(text));
+    const targetLangName = isStaff ? LANGS[currentLang].nameEn : "Korean";
+
+    const gRes = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.2,
+        messages: [
+          {
+            role: "system",
+            content: `You are a professional dental clinic receptionist interpreter at Barunson Dental Clinic in Korea. Translate the user's utterance naturally and accurately into ${targetLangName}. Output ONLY the translated text without quotes or explanations.`
+          },
+          { role: "user", content: text }
+        ]
+      })
+    });
+    if (!gRes.ok) throw new Error("번역 오류 (" + gRes.status + ")");
+    const gData = await gRes.json();
+    const translated = (gData.choices?.[0]?.message?.content || "").trim();
+
+    if (isStaff) {
+      $("staffBig").textContent = translated;
+      $("staffSmall").textContent = text;
+    } else {
+      $("patientBig").textContent = translated;
+      $("patientSmall").textContent = text;
+    }
+    updateStatus(autoMode ? "자동 대기 중..." : "완료");
+  } catch (err) {
+    updateStatus("오류: " + err.message);
+  }
+}
+
+document.querySelectorAll(".lang-card").forEach(btn => {
+  btn.onclick = () => {
+    currentLang = btn.dataset.lang;
+    const d = LANGS[currentLang];
+    $("curLangTitle").textContent = d.title;
+    $("staffBig").textContent = d.greeting;
+    $("staffSmall").textContent = d.greetingKo;
+    $("patientBig").textContent = "환자분이 말씀하시면 한국어로 크게 뜹니다.";
+    $("patientSmall").textContent = "인식된 고객 언어가 여기에 작게 표시됩니다.";
+    $("homeView").classList.add("hidden");
+    $("talkView").classList.remove("hidden");
+  };
+});
+
+$("backBtn").onclick = () => {
+  stopAllMic();
+  $("talkView").classList.add("hidden");
+  $("homeView").classList.remove("hidden");
+};
+
+$("autoBtn").onclick = async () => {
+  if (autoMode) {
+    stopAllMic();
+    return;
+  }
+  try {
+    await ensureMic();
+    autoMode = true;
+    $("autoBtn").classList.add("listening");
+    $("autoBtn").textContent = "⏹️ 통역 중 (끄기)";
+    updateStatus("자동 대기 중... 말씀하시면 인식합니다");
+    startVADLoop();
+  } catch (e) {
+    updateStatus(e.message);
+  }
+};
+
+async function toggleManual(side, btnEl) {
+  if (isRecording && manualSide === side) {
+    stopRec();
+    btnEl.classList.remove("rec");
+    btnEl.textContent = side === "staff" ? "🎤 한국어 말하기" : "🎤 환자 말하기";
+    return;
+  }
+  try {
+    await ensureMic();
+    if (autoMode) stopAllMic();
+    btnEl.classList.add("rec");
+    btnEl.textContent = "⏹️ 말하기 끝";
+    startRec(side);
+  } catch (e) {
+    updateStatus(e.message);
+  }
+}
+
+$("staffManualBtn").onclick = () => toggleManual("staff", $("staffManualBtn"));
+$("patientManualBtn").onclick = () => toggleManual("patient", $("patientManualBtn"));
+</script>
+</body>
+</html>
