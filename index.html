@@ -139,9 +139,15 @@
     display: flex; align-items: center; justify-content: space-between;
     font-size: 16px; font-weight: 800; color: var(--green);
   }
-  .manual-btn {
+  .box-btns {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .manual-btn, .tts-btn {
     border: 1px solid var(--border); background: #FAF8F4; color: var(--text);
     border-radius: 99px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tts-btn.on {
+    background: var(--green); color: #fff; border-color: var(--green);
   }
   .manual-btn.rec {
     background: var(--danger); color: #fff; border-color: var(--danger);
@@ -235,7 +241,11 @@
     <div class="box staff">
       <div class="box-label">
         <span>🏥 바른손치과</span>
-        <button class="manual-btn" id="staffManualBtn">🎤 한국어 말하기</button>
+        <div class="box-btns">
+          <button class="tts-btn on" id="ttsToggleBtn">🔊 자동 읽기</button>
+          <button class="tts-btn" id="replayBtn">🔈 다시 듣기</button>
+          <button class="manual-btn" id="staffManualBtn">🎤 한국어 말하기</button>
+        </div>
       </div>
       <div>
         <div class="big-trans" id="staffBig">통역 켜기를 누르고 한국어로 말씀해 주세요.</div>
@@ -270,6 +280,7 @@
     </div>
   </div>
 </div>
+<audio id="ttsAudio" playsinline></audio>
 
 <script>
 const LANGS = {
@@ -416,7 +427,7 @@ function startVADLoop() {
   const MIN_SPEECH_MS = 450;
 
   vadTimer = setInterval(() => {
-    if (!autoMode || manualSide) return;
+    if (!autoMode || manualSide || isSpeaking) return;
     analyser.getByteTimeDomainData(buf);
     let sum = 0;
     for (let i = 0; i < buf.length; i++) {
@@ -507,6 +518,9 @@ async function handleAudioBlob(blob, forcedSide) {
     if (isStaff) {
       $("staffBig").textContent = translated;
       $("staffSmall").textContent = text;
+      if (autoSpeak && translated) {
+        await speakText(translated);
+      }
     } else {
       $("patientBig").textContent = translated;
       $("patientSmall").textContent = text;
@@ -542,7 +556,68 @@ $("backBtn").onclick = () => {
   $("homeView").classList.remove("hidden");
 };
 
+let autoSpeak = true;
+let isSpeaking = false;
+let audioUnlocked = false;
+const ttsAudio = $("ttsAudio");
+
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  ttsAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  ttsAudio.play().catch(() => {});
+}
+
+async function speakText(text) {
+  const apiKey = getKey();
+  if (!apiKey || !text) return;
+  isSpeaking = true;
+  updateStatus("🔊 음성 출력 중...");
+  try {
+    const res = await fetch("https://api.openai.com/v1/audio/speech", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "tts-1",
+        voice: "nova",
+        input: text,
+        speed: 0.95
+      })
+    });
+    if (!res.ok) throw new Error("TTS 오류 (" + res.status + ")");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    await new Promise((resolve) => {
+      ttsAudio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+      ttsAudio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+      ttsAudio.src = url;
+      ttsAudio.play().catch(() => { URL.revokeObjectURL(url); resolve(); });
+    });
+  } catch (e) {
+    updateStatus("음성 오류: " + e.message);
+  } finally {
+    isSpeaking = false;
+  }
+}
+
+$("ttsToggleBtn").onclick = () => {
+  unlockAudio();
+  autoSpeak = !autoSpeak;
+  $("ttsToggleBtn").classList.toggle("on", autoSpeak);
+  $("ttsToggleBtn").textContent = autoSpeak ? "🔊 자동 읽기" : "🔇 소리 꺼짐";
+};
+
+$("replayBtn").onclick = () => {
+  unlockAudio();
+  const txt = $("staffBig").textContent.trim();
+  if (txt) speakText(txt);
+};
+
 $("autoBtn").onclick = async () => {
+  unlockAudio();
   if (autoMode) {
     stopAllMic();
     return;
@@ -560,6 +635,7 @@ $("autoBtn").onclick = async () => {
 };
 
 async function toggleManual(side, btnEl) {
+  unlockAudio();
   const d = LANGS[currentLang];
   if (isRecording && manualSide === side) {
     stopRec();
