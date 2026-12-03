@@ -242,8 +242,7 @@
       <div class="box-label">
         <span>🏥 바른손치과</span>
         <div class="box-btns">
-          <button class="tts-btn on" id="ttsToggleBtn">🔊 자동 읽기</button>
-          <button class="tts-btn" id="replayBtn">🔈 다시 듣기</button>
+          <button class="tts-btn" id="speakBtn">🔊 읽어주기</button>
           <button class="manual-btn" id="staffManualBtn">🎤 한국어 말하기</button>
         </div>
       </div>
@@ -518,9 +517,6 @@ async function handleAudioBlob(blob, forcedSide) {
     if (isStaff) {
       $("staffBig").textContent = translated;
       $("staffSmall").textContent = text;
-      if (autoSpeak && translated) {
-        await speakText(translated);
-      }
     } else {
       $("patientBig").textContent = translated;
       $("patientSmall").textContent = text;
@@ -556,7 +552,6 @@ $("backBtn").onclick = () => {
   $("homeView").classList.remove("hidden");
 };
 
-let autoSpeak = true;
 let isSpeaking = false;
 let audioUnlocked = false;
 const ttsAudio = $("ttsAudio");
@@ -570,8 +565,10 @@ function unlockAudio() {
 
 async function speakText(text) {
   const apiKey = getKey();
-  if (!apiKey || !text) return;
+  if (!apiKey || !text || isSpeaking) return;
   isSpeaking = true;
+  $("speakBtn").classList.add("on");
+  $("speakBtn").textContent = "🔊 읽는 중...";
   updateStatus("🔊 음성 출력 중...");
   try {
     const res = await fetch("https://api.openai.com/v1/audio/speech", {
@@ -600,17 +597,13 @@ async function speakText(text) {
     updateStatus("음성 오류: " + e.message);
   } finally {
     isSpeaking = false;
+    $("speakBtn").classList.remove("on");
+    $("speakBtn").textContent = "🔊 읽어주기";
+    updateStatus(autoMode ? "자동 대기 중..." : "");
   }
 }
 
-$("ttsToggleBtn").onclick = () => {
-  unlockAudio();
-  autoSpeak = !autoSpeak;
-  $("ttsToggleBtn").classList.toggle("on", autoSpeak);
-  $("ttsToggleBtn").textContent = autoSpeak ? "🔊 자동 읽기" : "🔇 소리 꺼짐";
-};
-
-$("replayBtn").onclick = () => {
+$("speakBtn").onclick = () => {
   unlockAudio();
   const txt = $("staffBig").textContent.trim();
   if (txt) speakText(txt);
